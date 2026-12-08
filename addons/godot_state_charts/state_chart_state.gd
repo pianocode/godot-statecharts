@@ -3,9 +3,6 @@
 class_name StateChartState
 extends Node
 
-## Helper for showing runtime values in the Remote inspector.
-const RuntimeProperty = preload("utilities/runtime_property.gd")
-
 ## Called when the state is entered.
 signal state_entered()
 
@@ -55,19 +52,6 @@ var _transitions:Array[Transition] = []
 
 ## The state chart that owns this state.
 var _chart:StateChart
-
-func _get_property_list() -> Array[Dictionary]:
-	# runtime values are only of interest in a running game, not while editing a scene
-	if Engine.is_editor_hint():
-		return []
-
-	return [
-		RuntimeProperty.group(),
-		RuntimeProperty.entry(&"_state_active", TYPE_BOOL),
-		RuntimeProperty.entry(&"_pending_transition", TYPE_OBJECT),
-		RuntimeProperty.entry(&"_pending_transition_remaining_delay", TYPE_FLOAT),
-	]
-
 
 func _ready() -> void:
 	# don't run in the editor
