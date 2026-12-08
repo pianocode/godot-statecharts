@@ -31,6 +31,17 @@ var _history_states:Array[HistoryState] = []
 ## Whether any of the history states needs a deep history.
 var _needs_deep_history:bool = false
 
+func _get_property_list() -> Array[Dictionary]:
+	# runtime values are only of interest in a running game, not while editing a scene
+	if Engine.is_editor_hint():
+		return []
+
+	return [
+		RuntimeProperty.group(),
+		RuntimeProperty.entry(&"_active_state", TYPE_OBJECT),
+	]
+
+
 func _init() -> void:
 	# subscribe to the child_entered_tree signal in edit mode so we can
 	# automatically set the initial state when a new sub-state is added

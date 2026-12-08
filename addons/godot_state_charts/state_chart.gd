@@ -11,6 +11,9 @@ const DebuggerRemote = preload("utilities/editor_debugger/editor_debugger_remote
 ## The state chart utility class.
 const StateChartUtil = preload("utilities/state_chart_util.gd")
 
+## Helper for showing runtime values in the Remote inspector.
+const RuntimeProperty = preload("utilities/runtime_property.gd")
+
 ## Emitted when the state chart receives an event. This will be
 ## emitted no matter which state is currently active and can be
 ## useful to trigger additional logic elsewhere in the game
@@ -89,6 +92,20 @@ enum TriggerType {
 	## The transition is automatic and will be triggered by a state change.
 	STATE_CHANGE = 8,
 }
+
+func _get_property_list() -> Array[Dictionary]:
+	# runtime values are only of interest in a running game, not while editing a scene
+	if Engine.is_editor_hint():
+		return []
+
+	return [
+		RuntimeProperty.group(),
+		RuntimeProperty.entry(&"_expression_properties", TYPE_DICTIONARY),
+		RuntimeProperty.entry(&"_queued_events", TYPE_ARRAY),
+		RuntimeProperty.entry(&"_locked_down", TYPE_BOOL),
+		RuntimeProperty.entry(&"_frozen", TYPE_BOOL),
+	]
+
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
