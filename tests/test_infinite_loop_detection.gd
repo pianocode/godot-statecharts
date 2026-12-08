@@ -11,6 +11,7 @@ func test_infinite_loop_detection():
 	
 	await finish_setup()
 	
+	assert_push_error("Infinite loop detected")
 	pass_test("No infinite loop. Nice.")
 	
 	

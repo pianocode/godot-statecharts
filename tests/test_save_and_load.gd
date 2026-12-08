@@ -224,6 +224,7 @@ func test_frozen_state_chart():
 	# verify that the state chart has not changed
 	# it should also not enqueue any new events or transitions
 	send_event("to_b")
+	assert_push_error("Cannot set send events")
 	assert_active(a)
 	assert_inactive(b)
 	assert_signal_not_emitted(_chart, "event_received")
@@ -239,6 +240,7 @@ func test_frozen_state_chart():
 	# verify that trying to take a transition manually also does not work
 	# when the chart is frozen.
 	to_b.take()
+	assert_push_error("cannot be taken")
 	assert_active(a)
 	assert_inactive(b)
 	assert_signal_not_emitted(_chart, "event_received")
