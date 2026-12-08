@@ -103,13 +103,13 @@ static func _deserialize_state(serialized_state: SerializedStateChartState, targ
 
 	target._state_active = serialized_state.active
 
+	var pending_transition:Transition = null
 	if serialized_state.pending_transition_name != "":
-		target._pending_transition = target.get_node(serialized_state.pending_transition_name)
-	else:
-		target._pending_transition = null
+		pending_transition = target.get_node(serialized_state.pending_transition_name)
 
-	target._pending_transition_remaining_delay = serialized_state.pending_transition_remaining_delay
-	target._pending_transition_initial_delay = serialized_state.pending_transition_initial_delay
+	# the countdown starts again when the chart is thawed
+	target._set_pending_transition(pending_transition, serialized_state.pending_transition_initial_delay, \
+		serialized_state.pending_transition_remaining_delay)
 	if target is HistoryState:
 		target.history = serialized_state.history
 

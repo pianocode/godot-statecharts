@@ -29,6 +29,8 @@ signal state_unhandled_input(event:InputEvent)
 
 ## Called every frame while a delayed transition is pending for this state.
 ## Returns the initial delay and the remaining delay of the transition.
+## Connect to this signal before the delayed transition starts. A listener which is connected
+## while a delay is already running is only called from the next delayed transition on.
 signal transition_pending(initial_delay:float, remaining_delay:float)
 
 
@@ -43,9 +45,20 @@ var active:bool:
 var _pending_transition:Transition = null
 
 ## Remaining time in seconds until the pending transition is triggered.
-var _pending_transition_remaining_delay:float = 0
+var _pending_transition_remaining_delay:float = 0:
+	get:
+		# while a tween does the countdown, the remaining time is derived from it
+		if _has_delay_tween():
+			return maxf(0.0, _delay_tween_duration - _delay_tween.get_total_elapsed_time())
+		return _pending_transition_remaining_delay
 ## The initial time of the pending transition.
 var _pending_transition_initial_delay:float = 0
+
+## The tween counting down the pending transition. This is used when nobody listens to
+## [signal transition_pending], so the state does not have to process every frame.
+var _delay_tween:Tween = null
+## The time the delay tween was started with.
+var _delay_tween_duration:float = 0
 
 ## Transitions in this state that react on events.
 var _transitions:Array[Transition] = []
@@ -113,9 +126,7 @@ func _state_enter(_transition_target:StateChartState) -> void:
 func _state_exit() -> void:
 	# print("state_exit: " + name)
 	# cancel any pending transitions
-	_pending_transition = null
-	_pending_transition_remaining_delay = 0
-	_pending_transition_initial_delay = 0
+	_set_pending_transition(null, 0, 0)
 	_state_active = false
 	# stop processing
 	_toggle_processing()
@@ -183,9 +194,9 @@ func _state_restore(saved_state:SavedState, child_levels:int = -1) -> void:
 	if not active:
 		_state_enter(null)
 	# and restore any pending transition
-	_pending_transition = get_node_or_null(our_saved_state.pending_transition_name) as Transition
-	_pending_transition_remaining_delay = our_saved_state.pending_transition_remaining_delay
-	_pending_transition_initial_delay = our_saved_state.pending_transition_initial_delay
+	_set_pending_transition(get_node_or_null(our_saved_state.pending_transition_name) as Transition, \
+		our_saved_state.pending_transition_initial_delay, our_saved_state.pending_transition_remaining_delay)
+	_toggle_processing()
 
 	# if _pending_transition != null:
 	#	print("restored pending transition " + _pending_transition.name + " with time " + str(_pending_transition_remaining_delay))
@@ -211,8 +222,8 @@ func _process(delta:float) -> void:
 
 	# emit the processing signal
 	state_processing.emit(delta)
-	# check if there is a pending transition
-	if _pending_transition != null:
+	# check if there is a pending transition which is not counted down by a tween
+	if _pending_transition != null and not _has_delay_tween():
 		_pending_transition_remaining_delay -= delta
 		# Notify interested parties that currently a transition is pending.
 		transition_pending.emit(_pending_transition_initial_delay, max(0, _pending_transition_remaining_delay))
@@ -282,12 +293,42 @@ func _process_transitions(trigger_type:StateChart.TriggerType, event:StringName 
 func _queue_transition(transition:Transition, initial_delay:float) -> void:
 	# print("transitioning from " + name + " to " + transition.to.get_concatenated_names() + " in " + str(transition.delay_seconds) + " seconds" )
 	# queue the transition for the delay time (0 means next frame)
+	_set_pending_transition(transition, initial_delay, initial_delay)
+
+	# start the countdown
+	_toggle_processing()
+
+
+## Replaces the pending transition and stops any countdown of the previous one. Call
+## [method _toggle_processing] afterwards to start counting down the new one.
+func _set_pending_transition(transition:Transition, initial_delay:float, remaining_delay:float) -> void:
+	if _has_delay_tween():
+		_delay_tween.kill()
+	_delay_tween = null
+
 	_pending_transition = transition
 	_pending_transition_initial_delay = initial_delay
-	_pending_transition_remaining_delay = initial_delay
+	_pending_transition_remaining_delay = remaining_delay
 
-	# enable processing when we have a transition
-	_toggle_processing()
+
+func _has_delay_tween() -> bool:
+	return _delay_tween != null and _delay_tween.is_valid()
+
+
+## Starts a tween which takes the pending transition once its delay has elapsed. The tween
+## is bound to this node, so it pauses when the node cannot process (e.g. paused or frozen).
+func _start_delay_tween() -> void:
+	# a tween needs a duration greater than zero
+	_delay_tween_duration = maxf(_pending_transition_remaining_delay, 0.001)
+	_delay_tween = create_tween()
+	_delay_tween.tween_interval(_delay_tween_duration)
+	_delay_tween.tween_callback(_on_delay_elapsed)
+
+
+func _on_delay_elapsed() -> void:
+	var transition_to_send := _pending_transition
+	_set_pending_transition(null, _pending_transition_initial_delay, 0)
+	_chart._run_transition(transition_to_send, self)
 
 
 func _get_configuration_warnings() -> PackedStringArray:
@@ -325,9 +366,14 @@ func _toggle_processing(freeze:bool = false) -> void:
 	# processing active, so this is an optimization to avoid having to burn CPU cycles
 	# for no good reason.
 
-	# for processing we also check if a transition is pending, as in this case we need to
-	# keep processing until the delay has elapsed.
-	set_process(enable_processing and (_has_connections(state_processing) or _pending_transition != null))
+	# a pending transition is counted down by a tween, unless someone wants to be informed
+	# about the progress every frame. In this case we need to process until the delay has elapsed.
+	if enable_processing and _pending_transition != null and not _has_delay_tween() \
+		and not _has_connections(transition_pending):
+		_start_delay_tween()
+
+	var counting_down := _pending_transition != null and not _has_delay_tween()
+	set_process(enable_processing and (_has_connections(state_processing) or counting_down))
 	set_physics_process(enable_processing and _has_connections(state_physics_processing))
 	set_process_input(enable_processing and _has_connections(state_input))
 	set_process_unhandled_input(enable_processing and _has_connections(state_unhandled_input))

@@ -23,7 +23,7 @@ const StateChartUtil = preload("utilities/state_chart_util.gd")
 ## while another is still processing, it will be enqueued.
 signal event_received(event:StringName)
 
-@export_group("Debugging")
+@export_group("Debug")
 ## Flag indicating if this state chart should be tracked by the
 ## state chart debugger in the editor.
 @export var track_in_editor:bool = false
@@ -35,7 +35,7 @@ signal event_received(event:StringName)
 ## you can disable it here.
 @export var warn_on_sending_unknown_events:bool = true
 
-@export_group("")
+@export_group("Execution")
 ## Initial values for the expression properties. These properties can be used in expressions, e.g
 ## for guards or transition delays. It is recommended to set an initial value for each property
 ## you use in an expression to ensure that this expression is always valid. If you don't set

@@ -22,6 +22,7 @@ var _supported_trigger_types:int = 0
 ## always be fired before the state is exited.
 signal taken()
 
+@export_group("Target & Event")
 ## The target state to which the transition should switch
 @export_node_path("StateChartState") var to:NodePath:
 	set(value):
@@ -37,6 +38,7 @@ signal taken()
 		_dirty = true
 		update_configuration_warnings()
 
+@export_group("Guard")
 ## An expression that must evaluate to true for the transition to be taken. Can be
 ## empty in which case the transition will always be taken
 @export var guard:Guard:
@@ -158,6 +160,12 @@ func _get_configuration_warnings() -> PackedStringArray:
 
 func _get_property_list() -> Array[Dictionary]:
 	var properties:Array[Dictionary] = []
+	# delay_in_seconds is not an @export, so its inspector group is declared here
+	properties.append({
+		"name": "Delay",
+		"type": TYPE_NIL,
+		"usage": PROPERTY_USAGE_GROUP
+	})
 	properties.append({
 		"name": "delay_in_seconds",
 		"type": TYPE_STRING,

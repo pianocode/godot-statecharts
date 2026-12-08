@@ -52,6 +52,11 @@ var _connected_transitions:Dictionary = {}
 # the debugger history in text form
 var _history:DebuggerHistory = null
 
+# what the tree currently shows, one entry per item with the depth and the text of the item
+var _shown_depths:PackedInt32Array = []
+var _shown_texts:PackedStringArray = []
+var _shown_items:Array[TreeItem] = []
+
 func _ready() -> void:
 	# always run, even if the game is paused
 	process_mode = Node.PROCESS_MODE_ALWAYS	
@@ -182,49 +187,79 @@ func _connect_signals(state:StateChartState) -> void:
 
 
 func _process(_delta:float) -> void:
-	# Clear contents
-	_tree.clear()
+	var depths:PackedInt32Array = []
+	var texts:PackedStringArray = []
 
-	if not is_instance_valid(_state_chart):
-		return
+	if is_instance_valid(_state_chart):
+		_describe_chart(depths, texts)
 
-	var root := _tree.create_item()
-	root.set_text(0, _root.name)
+	# only touch the tree when something changed, as this is called every frame
+	if depths != _shown_depths:
+		_rebuild_tree(depths, texts)
+	elif texts != _shown_texts:
+		for i in texts.size():
+			if texts[i] != _shown_texts[i]:
+				_shown_items[i].set_text(0, texts[i])
+		_shown_texts = texts
+
+
+## Collects the items which the tree should show, in the order in which they appear.
+func _describe_chart(depths:PackedInt32Array, texts:PackedStringArray) -> void:
+	depths.append(0)
+	texts.append(_root.name)
 
 	# walk over the state chart and find all active states
-	_collect_active_states(_state_chart, root )
-	
+	_collect_active_states(_state_chart, 1, depths, texts)
+
 	# also show the values of all variables
 	var items := _state_chart._expression_properties.keys()
-	
+
 	if items.size() <= 0:
 		return # nothing to show
-	
+
 	# sort by name so it doesn't flicker all the time
 	items.sort()
-	
-	var properties_root := root.create_child()
-	properties_root.set_text(0, "< Expression properties >")
-	
+
+	depths.append(1)
+	texts.append("< Expression properties >")
+
 	for item in items:
 		var value := str(_state_chart._expression_properties.get(item))
-		
-		var property_line := properties_root.create_child()
-		property_line.set_text(0, "%s = %s" % [item, value])
-	
+		depths.append(2)
+		texts.append("%s = %s" % [item, value])
 
-func _collect_active_states(root:Node, parent:TreeItem) -> void:
+
+func _collect_active_states(root:Node, depth:int, depths:PackedInt32Array, texts:PackedStringArray) -> void:
 	for child in root.get_children():
 		if child is StateChartState:
 			if child.active:
-				var state_item:TreeItem = _tree.create_item(parent)
-				state_item.set_text(0, child.name)
+				depths.append(depth)
+				texts.append(child.name)
 
 				if is_instance_valid(child._pending_transition):
-					var transition_item: TreeItem = state_item.create_child()
-					transition_item.set_text(0, ">> %s (%.2f)" % [child._pending_transition.name, child._pending_transition_remaining_delay])
+					depths.append(depth + 1)
+					texts.append(">> %s (%.2f)" % [child._pending_transition.name, child._pending_transition_remaining_delay])
 
-				_collect_active_states(child, state_item)
+				_collect_active_states(child, depth + 1, depths, texts)
+
+
+## Fills the tree from scratch.
+func _rebuild_tree(depths:PackedInt32Array, texts:PackedStringArray) -> void:
+	_tree.clear()
+	_shown_items.clear()
+
+	# the last item created for each depth, which is the parent for the next depth
+	var parents:Array[TreeItem] = []
+	for i in depths.size():
+		var depth := depths[i]
+		var item := _tree.create_item(parents[depth - 1] if depth > 0 else null)
+		item.set_text(0, texts[i])
+		parents.resize(depth)
+		parents.append(item)
+		_shown_items.append(item)
+
+	_shown_depths = depths
+	_shown_texts = texts
 
 
 func _clear_history() -> void:

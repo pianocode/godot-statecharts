@@ -4,6 +4,11 @@ extends EditorProperty
 const StateChartUtil = preload("../state_chart_util.gd")
 var _refactor_window_scene:PackedScene = preload("../event_refactor/event_refactor.tscn")
 
+# ids of the popup menu items. Event items are numbered upwards from ID_FIRST_EVENT.
+const ID_EMPTY:int = 0
+const ID_MANAGE:int = 1
+const ID_FIRST_EVENT:int = 100
+
 
 # The main control for editing the property.
 var _property_control:LineEdit = LineEdit.new()
@@ -25,7 +30,13 @@ func _init(transition:Transition, undo_redo:EditorUndoRedoManager) -> void:
 	_undo_redo = undo_redo
 		
 	# setup the ui
-	_popup_menu.index_pressed.connect(_on_event_selected)
+	# show event names in the same font that is used for code
+	_property_control.add_theme_font_override("font", EditorInterface.get_editor_theme().get_font("source", "EditorFonts"))
+	_popup_menu.id_pressed.connect(_on_item_selected)
+	# let the user find events by typing, tolerating small typos
+	_popup_menu.search_bar_enabled = true
+	_popup_menu.search_bar_fuzzy_search_enabled = true
+	_popup_menu.search_bar_fuzzy_search_max_misses = 2
 	
 	_dropdown_button.icon = get_theme_icon("arrow", "OptionButton")
 	_dropdown_button.flat = true
@@ -51,14 +62,14 @@ func _show_popup() -> void:
 	var known_events = StateChartUtil.events_of(_chart)
 	
 	_popup_menu.clear()
-	_popup_menu.add_item("<empty>")
-	_popup_menu.add_icon_item(get_theme_icon("Tools", "EditorIcons"), "Manage...")
+	_popup_menu.add_item("<empty>", ID_EMPTY)
+	_popup_menu.add_icon_item(get_theme_icon("Tools", "EditorIcons"), "Manage...", ID_MANAGE)
 	
 	if known_events.size() > 0:
 		_popup_menu.add_separator()
 	
-	for event in known_events:
-		_popup_menu.add_item(event)
+	for i in known_events.size():
+		_popup_menu.add_item(known_events[i], ID_FIRST_EVENT + i)
 	
 	# and show it relative to the dropdown button
 	var gt := _dropdown_button.get_global_rect()
@@ -69,9 +80,8 @@ func _show_popup() -> void:
 	_popup_menu.popup()
 
 
-func _on_event_selected(index:int) -> void:
-	# index 1 == "Manage"
-	if index == 1:
+func _on_item_selected(id:int) -> void:
+	if id == ID_MANAGE:
 		# open refactor window
 		var window := _refactor_window_scene.instantiate()
 		add_child(window)
@@ -79,7 +89,7 @@ func _on_event_selected(index:int) -> void:
 		return
 	
 	# replace content with selection from popup
-	var event := _popup_menu.get_item_text(index) if index > 0 else ""
+	var event := "" if id == ID_EMPTY else _popup_menu.get_item_text(_popup_menu.get_item_index(id))
 	_property_control.text = event
 	_on_text_changed(event)
 	_property_control.grab_focus()

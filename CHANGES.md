@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.0-4.7.2] - 2026-12-08
+This is the first release of this fork. It requires Godot 4.7.2 or later.
+
+### Added
+- The event drop-down of a transition now has a search box which tolerates small typos.
+- A warning is printed when the plugin is loaded on a Godot version older than 4.7.2.
+- `run_tests.sh` runs the tests on macOS and Linux.
+
+### Changed
+- Inspector properties of a `Transition` are grouped into _Target & Event_, _Guard_ and _Delay_, so each group can be copied and pasted. On a `StateChart` the _Debugging_ group is now called _Debug_ and the initial expression properties are in the _Execution_ group. Property names are unchanged.
+- The event field of a transition uses the code editor font.
+- A delayed transition is now counted down by a tween, so the state no longer processes every frame while waiting. This does not apply while something is connected to `transition_pending`, which includes charts with _Track In Editor_ enabled when run from the editor. A listener which is connected while a delay is already running is only called from the next delayed transition on.
+- The tree of the in-game debugger is only updated when something changed, and it scrolls instead of growing beyond the size of the debugger.
+- Updated the bundled GUT test framework to 9.7.1.
+
+### Notes
+- C# support is untested in this fork.
+
 ## [0.22.5] - 2026-06-25
 ### Fixed
 - Fixed a type hint to ensure compatibility with Godot 4.7. A big thanks goes out to [Paul Gestwicki](https://github.com/doctor-g) for submitting a PR with this fix ([#224](https://github.com/derkork/godot-statecharts/issues/224)).
