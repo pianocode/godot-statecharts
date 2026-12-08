@@ -20,8 +20,13 @@ enum SidebarLocation {
 ## The current location of the sidebar. Default is left.
 var _current_sidebar_location:SidebarLocation = SidebarLocation.LEFT
 
+## The oldest supported engine version (4.7.2), in the format of Engine.get_version_info().hex
+const MINIMUM_ENGINE_VERSION_HEX:int = 0x040702
+
 
 func _enter_tree() -> void:
+	_check_engine_version()
+
 	# prepare a copy of the sidebar for both 2D and 3D.
 	_ui_sidebar_canvas = _sidebar_ui.instantiate()
 	_ui_sidebar_canvas.sidebar_toggle_requested.connect(_toggle_sidebar)
@@ -45,6 +50,12 @@ func _enter_tree() -> void:
 	# add the inspector plugin for events
 	_inspector_plugin = preload("utilities/event_editor/event_inspector_plugin.gd").new()
 	add_inspector_plugin(_inspector_plugin)
+
+
+func _check_engine_version() -> void:
+	var version:Dictionary = Engine.get_version_info()
+	if version["hex"] < MINIMUM_ENGINE_VERSION_HEX:
+		push_warning("Godot State Charts requires Godot 4.7.2 or later, but this is Godot %s. Some features may not work correctly." % version["string"])
 
 
 func _set_window_layout(configuration) -> void:
