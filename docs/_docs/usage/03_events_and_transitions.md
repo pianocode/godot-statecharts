@@ -83,7 +83,7 @@ A single state can have multiple transitions. If this is the case, all transitio
 
 ## Event selection and management
 
-Starting with version 0.12.0 the plugin provides a dropdown for events in the editor UI. This dropdown allows you to quickly select an event from a list of all events that are currently used in the state chart. This helps to avoid typos and makes it easier to find the event you are looking for.
+Starting with version 0.12.0 the plugin provides a dropdown for events in the editor UI. This dropdown allows you to quickly select an event from a list of all events that are currently used in the state chart. This helps to avoid typos and makes it easier to find the event you are looking for. Type into the search box at the top of the dropdown to narrow the list; small typos are tolerated. Press the down arrow and then Enter to select a result with the keyboard.
 
 ![Event dropdown]({{ site.baseurl }}/assets/img/manual/event_dropdown.png){:class="native-width centered"}
 

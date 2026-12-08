@@ -16,7 +16,9 @@ description: "Here you can find the installation instructions for the plugin."
 
 ## Requirements
 
-This plugin requires Godot 4.0.3 or later. Earlier versions of Godot 4 may work but are not officially supported. The plugin will not work with Godot 3.x.
+This plugin requires Godot 4.7.2 or later. The plugin will not work with older versions.
+
+> **Note:** this is a fork. The Asset Library and Godot Goodie Grabber provide the original version, so use the [manual installation](#manual-installation) with the files from this repository. C# support is untested in this fork.
 
 ## Installation with the Godot Asset Library
 

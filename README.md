@@ -3,6 +3,8 @@
 <!--suppress HtmlDeprecatedAttribute -->
 <p align="center"><img height="128" src="icon.svg" width="128"/></p>
 
+> **This is a fork** of [derkork/godot-statecharts](https://github.com/derkork/godot-statecharts) 0.22.5 which requires **Godot 4.7.2 or later**. See the [change log](CHANGES.md) for the differences. To install it, copy `addons/godot_state_charts` from this repository into your project; the Asset Library provides the original version, not this fork. The C# wrappers are included but untested in this fork. The links below lead to the original project.
+
 ## Quick Links
 
 <p align="center">
