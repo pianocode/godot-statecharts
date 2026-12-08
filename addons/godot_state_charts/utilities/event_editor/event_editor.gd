@@ -25,6 +25,8 @@ func _init(transition:Transition, undo_redo:EditorUndoRedoManager) -> void:
 	_undo_redo = undo_redo
 		
 	# setup the ui
+	# show event names in the same font that is used for code
+	_property_control.add_theme_font_override("font", EditorInterface.get_editor_theme().get_font("source", "EditorFonts"))
 	_popup_menu.index_pressed.connect(_on_event_selected)
 	
 	_dropdown_button.icon = get_theme_icon("arrow", "OptionButton")
