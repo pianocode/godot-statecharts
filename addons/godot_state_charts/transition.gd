@@ -20,6 +20,8 @@ var _supported_trigger_types:int = 0
 ## will be fired when the transition is actually executed (e.g. when its delay
 ## has elapsed and the transition has not been arborted before). The signal will
 ## always be fired before the state is exited.
+# emitted by the StateChart, therefore it appears unused here
+@warning_ignore("unused_signal")
 signal taken()
 
 @export_group("Target & Event")

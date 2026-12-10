@@ -6,8 +6,6 @@ signal sidebar_toggle_requested()
 
 ## The currently selected node or null
 var _selected_node:Node
-## The editor interface
-var _editor_interface:EditorInterface
 ## The undo/redo facility
 var _undo_redo:EditorUndoRedoManager
 
@@ -17,8 +15,7 @@ var _undo_redo:EditorUndoRedoManager
 @onready var _add_grid_container:Control = %AddGridContainer
 
 
-func setup(editor_interface:EditorInterface, undo_redo:EditorUndoRedoManager) -> void:
-	_editor_interface = editor_interface
+func setup(undo_redo:EditorUndoRedoManager) -> void:
 	_undo_redo = undo_redo
 
 
@@ -49,11 +46,11 @@ func _repaint() -> void:
 			btn.visible = can_add_transitions
 
 
-func _create_node(type, name:StringName) -> void:
+func _create_node(type, default_name:StringName) -> void:
 	
 	var final_name := _add_node_name_line_edit.text.strip_edges()
 	if final_name.length() == 0:
-		final_name = name
+		final_name = default_name
 	
 	var new_node = type.new()
 	_undo_redo.create_action("Add " + final_name)
@@ -66,11 +63,11 @@ func _create_node(type, name:StringName) -> void:
 		
 	
 	if Input.is_key_pressed(KEY_SHIFT):
-		_editor_interface.get_selection().clear()
-		_editor_interface.get_selection().add_node(new_node)
+		EditorInterface.get_selection().clear()
+		EditorInterface.get_selection().add_node(new_node)
 
 	_add_node_name_line_edit.grab_focus()
-	_editor_interface.edit_node(new_node)
+	EditorInterface.edit_node(new_node)
 	_repaint()
 		
 

@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.1-4.7.2] - 2026-12-10
+### Fixed
+- Fixed the GDScript warnings in the addon, which appear when warnings are enabled for the `addons` folder:
+  - `UNUSED_SIGNAL` for the `taken` signal of `Transition`.
+  - `INCOMPATIBLE_TERNARY` in the state chart serializer, shown when saving a state chart.
+  - Static functions of `EditorInterface` called on an instance, variables shadowing `name`, and an unused parameter in the editor tools.
+
+### Tested
+- C# support was tested on Windows with Godot 4.7.2 .NET, using version 0.23.0-4.7.2:
+  - The bundled C# example.
+  - A temporary script using the C# wrappers: delayed transitions with and without a `transition_pending` listener, saving and loading during a delay, `Transition.Take()`, signals and the in-game debugger. All checks passed.
+
 ## [0.23.0-4.7.2] - 2026-12-08
 This is the first release of this fork. It requires Godot 4.7.2 or later.
 
@@ -20,7 +32,7 @@ This is the first release of this fork. It requires Godot 4.7.2 or later.
 - Updated the bundled GUT test framework to 9.7.1.
 
 ### Notes
-- C# support is untested in this fork.
+- C# support was not tested for this release. See 0.23.1.
 
 ## [0.22.5] - 2026-06-25
 ### Fixed
