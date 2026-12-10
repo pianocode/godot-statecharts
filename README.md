@@ -9,7 +9,7 @@
 
 - **Claude-assisted:** the enhancements in this fork were developed with the assistance of Claude, Anthropic's AI model.
 - **Minimum Godot version:** 4.7.2. The plugin prints a warning on older versions.
-- **GDScript only testing:** the enhancements have only been tested with GDScript. The C# wrappers are included and the names they rely on still exist, but they have not been built or run with these changes.
+- **Testing:** the enhancements were developed and tested with GDScript. The C# wrappers were also tested on Windows with Godot 4.7.2 .NET: the bundled example, plus delayed transitions, save/load, `Take()`, signals and the in-game debugger. Not every wrapper member was exercised.
 - **Installation:** copy `addons/godot_state_charts` from this repository into your project. The Asset Library provides the original version, not this fork.
 
 See the [change log](CHANGES.md) for the differences to the original.

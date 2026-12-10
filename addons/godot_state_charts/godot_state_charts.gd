@@ -40,11 +40,11 @@ func _enter_tree() -> void:
 	_add_sidebars()
 	# get notified when selection changes so we can
 	# update the sidebar contents accordingly
-	get_editor_interface().get_selection().selection_changed.connect(_on_selection_changed)
+	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
 
 	# Add the debugger plugin
 	_debugger_plugin = preload("utilities/editor_debugger/editor_debugger_plugin.gd").new()
-	_debugger_plugin.initialize(get_editor_interface().get_editor_settings())
+	_debugger_plugin.initialize(EditorInterface.get_editor_settings())
 	add_debugger_plugin(_debugger_plugin)
 
 	# add the inspector plugin for events
@@ -96,8 +96,8 @@ func _remove_sidebars() -> void:
 
 func _ready() -> void:
 	# inititalize the side bars
-	_ui_sidebar_canvas.setup(get_editor_interface(), get_undo_redo())
-	_ui_sidebar_spatial.setup(get_editor_interface(), get_undo_redo())
+	_ui_sidebar_canvas.setup(get_undo_redo())
+	_ui_sidebar_spatial.setup(get_undo_redo())
 	_inspector_plugin.setup(get_undo_redo())
 
 
@@ -119,7 +119,7 @@ func _exit_tree() -> void:
 
 func _on_selection_changed() -> void:
 	# get the current selection
-	var selection := get_editor_interface().get_selection().get_selected_nodes()
+	var selection := EditorInterface.get_selection().get_selected_nodes()
 
 	# show sidebar if we selected a chart or a state
 	if selection.size() == 1:

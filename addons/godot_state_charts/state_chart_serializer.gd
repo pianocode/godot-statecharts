@@ -82,7 +82,7 @@ static func _serialize_state(state: StateChartState) -> SerializedStateChartStat
 	result.name = state.name
 	result.state_type = _type_for_state(state)
 	result.active = state._state_active
-	result.pending_transition_name = state._pending_transition.name if state._pending_transition != null else ""
+	result.pending_transition_name = String(state._pending_transition.name) if state._pending_transition != null else ""
 	result.pending_transition_remaining_delay = state._pending_transition_remaining_delay
 	result.pending_transition_initial_delay = state._pending_transition_initial_delay
 	if state is HistoryState:

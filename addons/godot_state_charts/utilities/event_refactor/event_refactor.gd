@@ -90,7 +90,7 @@ func _on_event_list_item_selected(index:int) -> void:
 	_update_buttons()
 
 	
-func _on_event_name_edit_text_changed(new_text) -> void:
+func _on_event_name_edit_text_changed(_new_text) -> void:
 	_update_buttons()
 		
 
